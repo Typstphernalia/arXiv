@@ -5,38 +5,36 @@
   short-title: [_arXiv_ Template],
   authors: (
     (
-      name: "Josiah S. Carberry",
+      name: "John Doe",
       affiliation: (
-        [Department of Psychoceramics],
-        [Cranberry-Lemon University],
-        [Pittsburgh, PA 15213],
+        [Department of Typstphernalia],
+        [Typstmaxxing University],
       ),
-      email: "carberry@example.edu",
-      orcid: "0000-0002-1825-0097",
+      email: "john@typstphernalia.edu",
+      orcid: "0000-0006-1337-1729",
       note: [Use a note for a web page, a second address or equal contribution,
         _not_ for acknowledging funding agencies.],
     ),
     (
-      name: "Elias D. Striatum",
+      name: "Jane Doe",
       affiliation: (
-        [Department of Electrical Engineering],
-        [Mount-Sheikh University],
-        [Santa Narimana, Levand],
+        [Institute of Typstmaxxing],
+        [Second University],
       ),
-      email: "striatum@example.edu",
+      email: "jane@typstphernalia.edu",
     ),
   ),
   // The date of compilation. Pass a `datetime` to fix it.
   date: auto,
   abstract: [
-    The abstract is one paragraph that says what you did, how you did it and
-    what you found. Readers decide here whether to open the paper, so put the
-    main result in it, with a number if you have one. arXiv shows the abstract
-    on its own page and in the daily listing, where citations and references to
-    sections do not work, so leave them out. The listing accepts at most 1920
-    characters.
+    We solve P = NP. The abstract is one paragraph that says what you did, how
+    you did it and what you found. Readers decide here whether to open the
+    paper, so put the main result in it, with a number if you have one. arXiv
+    shows the abstract on its own page and in the daily listing, where citations
+    and references to sections do not work, so leave them out. The listing
+    accepts at most 1920 characters.
   ],
-  keywords: ("First keyword", "Second keyword", "More"),
+  keywords: ("Complexity Theory", "Second keyword", "More"),
   // classification: ("MSC 2020": ("62F15", "65C05")),
 )
 

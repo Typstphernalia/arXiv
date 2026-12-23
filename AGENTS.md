@@ -60,6 +60,7 @@ docker run --rm -v "$TYPST_PACKAGE_PATH:/data" ghcr.io/typst/package-check \
 - Do not use `collapse` in `plainnat.csl`. With it, Typst can print a year without its author next to somebody else's name.
 - Do not export a function called `bibliography`. It would break `#set bibliography(...)` and `#show bibliography: ...` for users.
 - `bibtex` passes its arguments to `read` untouched. That is what makes Typst look for the file next to the user's document and not in the package.
+- The linter compiles the examples in the README. An ORCID iD in an example needs a valid check digit, and should not belong to a real person.
 - `datetime.today()` changes the output daily. Tests need a fixed `date` or `none`.
 
 ## Release

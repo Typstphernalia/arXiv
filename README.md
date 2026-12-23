@@ -31,7 +31,7 @@ If you would rather start from an empty file, this is enough:
       name: "John Doe",
       affiliation: ([Department of Typstphernalia], [Typstmaxxing University]),
       email: "john@typstphernalia.edu",
-      orcid: "0000-0000-1337-1729",
+      orcid: "0000-0006-1337-1729",
     ),
   ),
   abstract: [We solve P = NP.],
