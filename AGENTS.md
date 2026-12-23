@@ -9,6 +9,7 @@ Typst package `arxiv`: a preprint template that reproduces the look of LaTeX's `
 - `src/front-matter.typ`: title, authors, date, abstract, keywords.
 - `src/orcid.typ`: parsing and check digit of ORCID iDs, and the icon.
 - `src/tables.typ`: booktabs rules.
+- `src/bibtex.typ`: `bibtex`, which repairs `.bib` files before Typst reads them.
 - `src/checks.typ`: type checks for arguments.
 - `assets/plainnat.csl`: the citation style.
 - `template/`: what `typst init` copies into a user's project.
@@ -55,7 +56,10 @@ docker run --rm -v "$TYPST_PACKAGE_PATH:/data" ghcr.io/typst/package-check \
 - `show figure: set block(...)` also applies to blocks inside the figure.
 - `show list: set list(...)` also applies to the outer list. The `nested` function in `article.typ` exists for that reason.
 - Content in the page header is laid out on every page. A footnote in there advances the footnote counter even if a show rule hides it.
-- Citation styles in Typst cannot see `eprint`. They get `school` and `institution` as `authority`, not as `publisher`.
+- Citation styles in Typst cannot see `eprint`, which is why `bibtex` turns it into a `url`. They get `school` and `institution` as `authority`, not as `publisher`.
+- Do not use `collapse` in `plainnat.csl`. With it, Typst can print a year without its author next to somebody else's name.
+- Do not export a function called `bibliography`. It would break `#set bibliography(...)` and `#show bibliography: ...` for users.
+- `bibtex` passes its arguments to `read` untouched. That is what makes Typst look for the file next to the user's document and not in the package.
 - `datetime.today()` changes the output daily. Tests need a fixed `date` or `none`.
 
 ## Release

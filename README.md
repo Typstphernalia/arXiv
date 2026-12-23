@@ -130,9 +130,23 @@ A table in a `figure` does not break across pages unless you ask for it with `#s
 
 ### Citations
 
-Citations look like natbib's: `@key` gives "[Hastings, 1970]" and `#cite(<key>, form: "prose")` gives "Hastings [1970]". The reference list is alphabetical, in the manner of `plainnat`. For numbers, pick another style: `#bibliography("refs.bib", style: "ieee")`.
+Citations look like natbib's: `@key` gives "[Hastings, 1970]" and `#cite(<key>, form: "prose")` gives "Hastings [1970]". The reference list is alphabetical, in the manner of `plainnat`. For numbers, pick another style: `#bibliography(bibtex("refs.bib"), style: "ieee")`.
 
-Typst does not pass the `eprint` field of a `.bib` entry on to citation styles, so arXiv numbers stored there are not printed. Use the form that Google Scholar exports, `journal = {arXiv preprint arXiv:1412.6980}`, or add a `url`.
+You can bring the `.bib` file of a LaTeX paper as it is. Load it through `bibtex`, as the template does:
+
+```typ no-run
+#bibliography(bibtex("refs.bib"))
+```
+
+Typst reads BibTeX by itself, but it loses a few things on the way, and `bibtex` puts them back:
+
+- An entry with an arXiv number in `eprint` and no `url` or `doi` gets a link to arXiv. The natbib styles in LaTeX ignore `eprint` too, so this is better than what you had.
+- An address in `howpublished = {\url{...}}` becomes the `url` of the entry. Typst would print the `\url` or, if there is a `note`, drop the address.
+- `\url{...}` anywhere else becomes the plain address.
+
+Your file is not changed. `bibliography("refs.bib")` still works if you don't need any of this. For several files, write `#bibliography((bibtex("a.bib"), bibtex("b.bib")))`.
+
+Keys with a slash, such as the ones from DBLP, don't work with `@`. Cite them with `#cite(label("DBLP:journals/corr/KingmaB14"))`.
 
 ## Fonts
 

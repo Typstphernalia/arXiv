@@ -116,7 +116,8 @@ and describe it in `alt` for people who use a screen reader.
 
 Thank your colleagues and your funding agencies here.
 
-#bibliography("refs.bib")
+// `bibtex` keeps arXiv numbers and web addresses that Typst would drop.
+#bibliography(bibtex("refs.bib"))
 
 #show: appendix
 
