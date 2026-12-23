@@ -1,0 +1,17 @@
+# Keeps the pinned hashes of the actions current, with one pull request for all.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
+      # Security updates never share a pull request with the ones above, and
+      # without a group each would get its own.
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]

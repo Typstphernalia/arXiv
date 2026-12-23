@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # Sets pipefail, unlike the default.
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # Check out the repository.
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TYTANIC_VERSION: v0.4.1
+      TYTANIC_SHA256: cf262206b2c89f4d74690b5c825d5ffce1f633eb2900948b50cc006dccebe32c
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tytanic
+        run: |
+          mkdir -p "$RUNNER_TEMP/tytanic" "$HOME/.local/bin"
+          cd "$RUNNER_TEMP/tytanic"
+          gh release download "$TYTANIC_VERSION" -R typst-community/tytanic \
+            -p '*x86_64-unknown-linux-musl.tar.xz' -O tytanic.tar.xz
+          echo "$TYTANIC_SHA256  tytanic.tar.xz" | sha256sum --check
+          tar xJf tytanic.tar.xz
+          find . -name tt -type f -exec cp {} "$HOME/.local/bin/" \;
+      - name: Run the tests
+        run: tt run --no-fail-fast
+      - name: Upload the rendered pages
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-output
+          path: |
+            tests/**/out/*.png
+            tests/**/diff/*.png
+
+  template:
+    name: Template on Typst ${{ matrix.typst }}
+    # The oldest version that typst.toml allows, and the current one.
+    strategy:
+      matrix:
+        typst: ["0.14.0", latest]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # Check out the repository.
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Typst
+        uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+        with:
+          typst-version: ${{ matrix.typst }}
+      - name: Start a paper from the template and compile it
+        run: |
+          export TYPST_PACKAGE_PATH="$RUNNER_TEMP/packages"
+          scripts/bundle.sh "$TYPST_PACKAGE_PATH"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' typst.toml)
+          typst init "@preview/arxiv:$version" "$RUNNER_TEMP/paper"
+          typst compile --ignore-system-fonts "$RUNNER_TEMP/paper/main.typ" 2>&1 | tee log
+          # Warnings mean a missing font or a deprecated function.
+          ! grep warning log
+      - name: Check that accessible PDFs are possible
+        run: |
+          typst compile --root . --ignore-system-fonts --pdf-standard ua-1 \
+            tests/accessibility/test.typ "$RUNNER_TEMP/ua.pdf"
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # Check out the repository.
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TYPSTYLE_VERSION: v0.15.4
+      TYPSTYLE_SHA256: 3a07eccb9e7153354015b13911a50cbcc07c2b10afaf753e1f41e54076793537
+      # `latest` on 2026-12-23. The image has no version tags.
+      PACKAGE_CHECK: ghcr.io/typst/package-check@sha256:e5581765a8fc72565e51078f90b5031a02364eb941744d5965109db28321866f
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the formatting
+        run: |
+          typstyle="$RUNNER_TEMP/typstyle"
+          gh release download "$TYPSTYLE_VERSION" -R typstyle-rs/typstyle \
+            -p typstyle-x86_64-unknown-linux-musl -O "$typstyle"
+          echo "$TYPSTYLE_SHA256  $typstyle" | sha256sum --check
+          chmod +x "$typstyle"
+          "$typstyle" --check src template tests
+      - name: Run the linter of typst/packages
+        run: |
+          scripts/bundle.sh "$RUNNER_TEMP/packages"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' typst.toml)
+          docker run --rm -v "$RUNNER_TEMP/packages:/data" "$PACKAGE_CHECK" \
+            check --package-path=/data "@preview/arxiv:$version"
