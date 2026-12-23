@@ -1,8 +1,8 @@
-# arxiv
+# Typst arxiv template
 
-Write arXiv preprints in Typst that look the way arXiv preprints look: the title in small caps between two heavy rules, "A Preprint" underneath, authors side by side with their ORCID icons, and a running head from page two on.
+Write arXiv preprints in Typst that look the way arXiv preprints look.
 
-The measurements come from [`arxiv.sty`](https://github.com/kourgeorge/arxiv-style), George Kour's LaTeX style, which is itself a descendant of the NeurIPS one. The code is new.
+The measurements come from [`arxiv.sty`](https://github.com/kourgeorge/arxiv-style).
 
 <p>
   <img alt="First page of the template, with title, authors, abstract and the first two sections" src="docs/page-1.png" width="49%">
@@ -11,13 +11,15 @@ The measurements come from [`arxiv.sty`](https://github.com/kourgeorge/arxiv-sty
 
 ## Getting started
 
-In the web app, choose "Start from template" and search for `arxiv`. On the command line:
+In the web app, choose "Start from template" and search for `arxiv`.
+On the command line:
 
 ```sh
 typst init @preview/arxiv:0.1.0
 ```
 
-This gives you a `main.typ` that shows the common elements of a paper, and a `refs.bib`. If you would rather start from an empty file, this is enough:
+This gives you a `main.typ` that shows the common elements of a paper, and a `refs.bib`.
+If you would rather start from an empty file, this is enough:
 
 ```typ
 #import "@preview/arxiv:0.1.0": *
@@ -26,14 +28,14 @@ This gives you a `main.typ` that shows the common elements of a paper, and a `re
   title: [On the Coupling of Markov Chains],
   authors: (
     (
-      name: "Josiah S. Carberry",
-      affiliation: ([Department of Psychoceramics], [Cranberry-Lemon University]),
-      email: "carberry@example.edu",
-      orcid: "0000-0002-1825-0097",
+      name: "John Doe",
+      affiliation: ([Department of Typstphernalia], [Typstmaxxing University]),
+      email: "john@typstphernalia.edu",
+      orcid: "0000-0000-1337-1729",
     ),
   ),
-  abstract: [We couple two Markov chains and they meet.],
-  keywords: ("Markov chains", "Coupling"),
+  abstract: [We solve P = NP.],
+  keywords: ("Complexity Theory"),
 )
 
 = Introduction
@@ -93,8 +95,8 @@ Authors with the same `note` share one footnote mark. That is how you do equal c
     (name: "Cyd Three", affiliation: "bio"),
   ),
   affiliations: (
-    stat: [Department of Statistics, First University],
-    bio: [Institute of Biology, Second University],
+    stat: [Department of Typstphernalia, First University],
+    bio: [Institute of Typstmaxxing, Second University],
   ),
 )
 ```
@@ -130,7 +132,7 @@ A table in a `figure` does not break across pages unless you ask for it with `#s
 
 ### Citations
 
-Citations look like natbib's: `@key` gives "[Hastings, 1970]" and `#cite(<key>, form: "prose")` gives "Hastings [1970]". The reference list is alphabetical, in the manner of `plainnat`. For numbers, pick another style: `#bibliography(bibtex("refs.bib"), style: "ieee")`.
+Citations look like natbib's: `@key` gives "[Doe, 1970]" and `#cite(<key>, form: "prose")` gives "Doe [1970]". The reference list is alphabetical, in the manner of `plainnat`. For numbers, pick another style: `#bibliography(bibtex("refs.bib"), style: "ieee")`.
 
 You can bring the `.bib` file of a LaTeX paper as it is. Load it through `bibtex`, as the template does:
 
@@ -162,13 +164,17 @@ TeX Gyre Termes is a good choice because it has small caps, which the title need
 
 ## Submitting to arXiv
 
-arXiv does not list Typst among its [accepted formats](https://info.arxiv.org/help/submit/index.html), but it accepts PDF. Its rule against PDFs made from TeX does not concern you. Compile the paper and upload the PDF by itself.
+arXiv does not list Typst among its [accepted formats](https://info.arxiv.org/help/submit/index.html), but it accepts PDF.
+Its rule against PDFs made from TeX does not concern you.
+Compile the paper and upload the PDF by itself.
 
 The defaults meet the [format requirements](https://info.arxiv.org/help/policies/format_requirements.html): 1 inch margins, 10 point type, single spacing. Those requirements also rule out line numbers, margin notes and highlighted text, so take them out of your draft before you submit. File names may only contain letters, digits and `_+-.,=`.
 
-The PDF is tagged for screen readers. If you give images and equations an `alt` text, it also passes `typst compile --pdf-standard ua-1`.
+The PDF is tagged for screen readers.
+If you give images and equations an `alt` text, it also passes `typst compile --pdf-standard ua-1`.
 
-arXiv prints the identifier in the left margin of the first page itself. Leave `stamp` alone for the upload. It is there for the copy on your own website, once the paper has a number:
+arXiv prints the identifier in the left margin of the first page itself.
+Leave `stamp` alone for the upload. It is there for the copy on your own website, once the paper has a number:
 
 ```typ
 #import "@preview/arxiv:0.1.0": *
