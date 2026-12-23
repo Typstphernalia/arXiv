@@ -1,4 +1,4 @@
-#import "@preview/arxiv-unofficial:0.1.0": *
+#import "@preview/arxiv:0.1.0": *
 
 #show: arxiv.with(
   title: [A Template for the _arXiv_ Style],

@@ -17,10 +17,12 @@
     type(orcid) == str,
     message: "arxiv: `orcid` must be a string, got " + repr(orcid),
   )
-  let id = orcid
-    .trim()
-    .replace(regex("^(https?://)?(www\.)?orcid\.org/"), "")
-    .trim("/", at: end)
+  let id = upper(
+    orcid
+      .trim()
+      .replace(regex("^(https?://)?(www\.)?orcid\.org/"), "")
+      .trim("/", at: end),
+  )
   assert(
     id.match(regex("^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")) != none,
     message: "arxiv: `"
@@ -39,10 +41,8 @@
 
 /// The iD icon followed by `body`, both linked to the ORCID record.
 #let orcid-link(orcid, body) = link("https://orcid.org/" + parse-orcid(orcid), {
-  box(
-    baseline: 0.1em,
-    image("../assets/orcid.svg", height: 0.8em, alt: "ORCID iD"),
-  )
+  // As tall as a line, so that it does not push the next one down.
+  box(image("../assets/orcid.svg", height: 0.7em, alt: "ORCID iD"))
   h(0.3em)
   body
 })

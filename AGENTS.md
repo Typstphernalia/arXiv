@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Typst package `arxiv-unofficial`: a preprint template that reproduces the look of LaTeX's `arxiv.sty`. It is published on Typst Universe from this repository.
+Typst package `arxiv`: a preprint template that reproduces the look of LaTeX's `arxiv.sty`. It is meant for Typst Universe and not affiliated with arXiv.
 
 ## Layout
 
@@ -9,6 +9,7 @@ Typst package `arxiv-unofficial`: a preprint template that reproduces the look o
 - `src/front-matter.typ`: title, authors, date, abstract, keywords.
 - `src/orcid.typ`: parsing and check digit of ORCID iDs, and the icon.
 - `src/tables.typ`: booktabs rules.
+- `src/checks.typ`: type checks for arguments.
 - `assets/plainnat.csl`: the citation style.
 - `template/`: what `typst init` copies into a user's project.
 - `tests/`: one folder per [tytanic](https://github.com/typst-community/tytanic) test.
@@ -29,7 +30,7 @@ typst compile template/main.typ /tmp/main.pdf
 
 # the linter that typst/packages runs on submissions
 docker run --rm -v "$TYPST_PACKAGE_PATH:/data" ghcr.io/typst/package-check \
-  check --package-path=/data @preview/arxiv-unofficial:0.1.0
+  check --package-path=/data @preview/arxiv:0.1.0
 ```
 
 `template/main.typ` imports the package by its `@preview` name, so run `scripts/bundle.sh` again after each change to `src/`. Typst Universe requires that import.
@@ -43,12 +44,15 @@ docker run --rm -v "$TYPST_PACKAGE_PATH:/data" ghcr.io/typst/package-check \
 - A mistake in the arguments should fail with a message that starts with `arxiv:` and names the bad value. Add a case to `tests/errors`.
 - A new option needs a doc comment in `src/article.typ`, a row in the README table and a place in a test.
 - Do not add dependencies on other packages without a good reason.
+- Pin every action to a commit hash with the version in a comment, pass `persist-credentials: false` to `actions/checkout`, and give each job only the permissions it needs. Check with `zizmor --persona=pedantic .github`. Downloads in CI are verified by checksum, so update that together with the version.
 - Write the README in plain sentences. No marketing, no emojis.
 
 ## Traps
 
-- `text` has its top and bottom edges set so that they add up to 1em. All spacing in `src/` counts on that, and `leading` is what is left to reach the baseline distance.
+- The top edge of `text` is fixed at 0.7em and the bottom edge is the baseline. A distance in `src/` is therefore the baseline distance in LaTeX minus 0.7em of the lower line. Do not move the bottom edge below the baseline to get rounder numbers: rows of equations and labels in CeTZ then overlap.
 - A show-set rule for `par` on `heading` makes level 4 headings stop running into the text.
+- A `v` in the show rule of a run-in heading splits the paragraph, and `--pdf-standard ua-1` fails.
+- `show figure: set block(...)` also applies to blocks inside the figure.
 - `show list: set list(...)` also applies to the outer list. The `nested` function in `article.typ` exists for that reason.
 - Content in the page header is laid out on every page. A footnote in there advances the footnote counter even if a show rule hides it.
 - Citation styles in Typst cannot see `eprint`. They get `school` and `institution` as `authority`, not as `publisher`.
@@ -66,4 +70,4 @@ docker run --rm -v "$TYPST_PACKAGE_PATH:/data" ghcr.io/typst/package-check \
    ```
 
 3. Merge, then tag the commit `vX.Y.Z`.
-4. In a fork of [typst/packages](https://github.com/typst/packages), run `scripts/bundle.sh path/to/packages/packages` from here, commit the new folder and open a pull request. Follow their [guidelines](https://github.com/typst/packages/blob/main/docs/README.md) and fill in their template. A published version can never be changed, so get a human's approval before you open it.
+4. In a fork of [typst/packages](https://github.com/typst/packages), run `scripts/bundle.sh path/to/packages/packages` from here, commit the new folder and open a pull request. Follow their [guidelines](https://github.com/typst/packages/blob/main/docs/README.md) and fill in their template. Their [naming rules](https://github.com/typst/packages/blob/main/docs/manifest.md#naming-rules) reserve the plain name of an organization for official packages, so expect questions about `arxiv`. A published version can never be changed, so get a human's approval before you open it.

@@ -11,8 +11,14 @@
 
 /// Thin rule under some of the columns. `start` and `end` are the first and
 /// last column it spans, counted from 1 as in LaTeX's `\cmidrule{1-2}`.
-#let cmidrule(start, end) = table.hline(
-  start: start - 1,
-  end: end,
-  stroke: 0.3pt,
-)
+#let cmidrule(start, end) = {
+  assert(
+    1 <= start and start <= end,
+    message: "arxiv: cmidrule("
+      + str(start)
+      + ", "
+      + str(end)
+      + ") is not a range of columns counted from 1",
+  )
+  table.hline(start: start - 1, end: end, stroke: 0.3pt)
+}

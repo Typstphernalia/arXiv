@@ -5,7 +5,7 @@
 -->
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US" demote-non-dropping-particle="never">
   <info>
-    <title>plainnat for arxiv-unofficial</title>
+    <title>plainnat for arxiv</title>
     <id>https://github.com/Typstphernalia/arXiv/plainnat</id>
     <category citation-format="author-date"/>
     <updated>2026-12-23T00:00:00+00:00</updated>
@@ -88,8 +88,8 @@
       </choose>
     </group>
   </macro>
-  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true" collapse="year">
-    <layout prefix="[" suffix="]" delimiter="; ">
+  <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true" collapse="year" cite-group-delimiter=", ">
+    <layout prefix="[" suffix="]" delimiter=", ">
       <group delimiter=", ">
         <text macro="author-short"/>
         <group>
@@ -196,6 +196,7 @@
           </else>
         </choose>
         <text macro="access"/>
+        <text variable="note"/>
       </group>
     </layout>
   </bibliography>

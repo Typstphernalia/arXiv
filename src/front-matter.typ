@@ -2,6 +2,7 @@
 //
 // The distances come from `\@maketitle` in arxiv.sty.
 
+#import "checks.typ": expect
 #import "orcid.typ": orcid-link
 
 #let author-keys = ("name", "affiliation", "email", "orcid", "note")
@@ -34,6 +35,7 @@
         + author-keys.join(", "),
     )
   }
+  expect("email", author.at("email", default: none), str, none)
   (
     name: author.name,
     affiliation: as-array(author.at("affiliation", default: none)),
@@ -69,7 +71,7 @@
 
 /// Lay out `items` in centered rows, as many per row as fit, with the free
 /// space of a row split evenly around them. This is `\hfil` between tabulars.
-#let centered-rows(items, min-gap: 1.5em, row-gap: 12pt) = layout(size => {
+#let centered-rows(items, min-gap: 1.5em, row-gap: 15pt) = layout(size => {
   let gap = min-gap.to-absolute()
   let rows = ((),)
   let used = 0pt
@@ -86,6 +88,7 @@
   for (i, row) in rows.enumerate() {
     block(
       above: if i == 0 { 0pt } else { row-gap },
+      breakable: false,
       below: 0pt,
       grid(
         columns: (1fr, ..row.map(((_, width)) => (width, 1fr)).flatten()),
@@ -140,15 +143,15 @@
         note-marks(authors, i)
       })
     })
-  block(below: 10pt, names.join(h(2em, weak: true) + sym.zws))
+  block(below: 13pt, names.join(h(2em, weak: true) + sym.zws))
 
   for (i, key) in used.enumerate() {
-    block(spacing: 1pt, super(str(i + 1)) + affiliations.at(key))
+    block(spacing: 4pt, super(str(i + 1)) + affiliations.at(key))
   }
 
   let emails = authors.map(a => a.email).filter(e => e != none)
   if emails.len() > 0 {
-    block(above: 6pt, emails.map(e => box(email-link(e))).join([, ]))
+    block(above: 9pt, emails.map(e => box(email-link(e))).join([, ]))
   }
 }
 
@@ -184,14 +187,14 @@
 
   // Distance to body text that follows without a heading. Whatever else can
   // follow asks for more than this, and the larger distance wins.
-  let gap-below = 12pt
+  let gap-below = 15pt
 
   // Title between two heavy rules.
   if title != none {
     show std.title: set text(17pt, weight: "regular", hyphenate: false)
-    show std.title: set par(leading: 0.18em, justify: false)
+    show std.title: set par(leading: 0.48em, justify: false)
     show std.title: set align(center)
-    show std.title: set block(above: 18pt, below: 13pt)
+    show std.title: set block(above: 18pt, below: 18pt)
     let rule = block(spacing: 0pt, line(length: 100%, stroke: 2pt))
     v(7.2pt)
     rule
@@ -205,29 +208,30 @@
     if notice != none {
       block(above: 13pt, below: gap-below, smallcaps(notice))
     }
-    if authors.len() > 0 {
+    if authors.len() > 0 or affiliations.len() > 0 {
       let names = if affiliations.len() > 0 {
         author-list(authors, affiliations)
       } else {
         author-blocks(authors)
       }
-      block(above: 22pt, below: gap-below, width: 100%, names)
+      block(above: 25pt, below: gap-below, width: 100%, names)
     }
     if date != none {
-      block(above: 26pt, below: gap-below, show-date(date))
+      block(above: 29pt, below: gap-below, show-date(date))
     }
   }
   counter(footnote).update(0)
+  set footnote(numbering: "1")
 
   if abstract != none {
     show heading: it => block(
-      above: 18pt,
-      below: 12pt,
+      above: 21pt,
+      below: 15.6pt,
       width: 100%,
       align(center, text(12pt, smallcaps(it.body))),
     )
     heading(level: 1, numbering: none, outlined: false)[Abstract]
-    block(inset: (x: 36pt), below: gap-below, body-style(abstract))
+    block(width: 100%, inset: (x: 36pt), below: gap-below, body-style(abstract))
   }
 
   let lines = ()
@@ -236,6 +240,6 @@
     lines.push(labelled-line(name, as-array(codes)))
   }
   if lines.len() > 0 {
-    block(above: 15pt, below: gap-below, lines.join(parbreak()))
+    block(above: 18pt, below: gap-below, lines.join(parbreak()))
   }
 }

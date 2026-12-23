@@ -1,4 +1,4 @@
-# arxiv-unofficial
+# arxiv
 
 Write arXiv preprints in Typst that look the way arXiv preprints look: the title in small caps between two heavy rules, "A Preprint" underneath, authors side by side with their ORCID icons, and a running head from page two on.
 
@@ -11,16 +11,16 @@ The measurements come from [`arxiv.sty`](https://github.com/kourgeorge/arxiv-sty
 
 ## Getting started
 
-In the web app, choose "Start from template" and search for `arxiv-unofficial`. On the command line:
+In the web app, choose "Start from template" and search for `arxiv`. On the command line:
 
 ```sh
-typst init @preview/arxiv-unofficial:0.1.0
+typst init @preview/arxiv:0.1.0
 ```
 
 This gives you a `main.typ` that shows the common elements of a paper, and a `refs.bib`. If you would rather start from an empty file, this is enough:
 
 ```typ
-#import "@preview/arxiv-unofficial:0.1.0": *
+#import "@preview/arxiv:0.1.0": *
 
 #show: arxiv.with(
   title: [On the Coupling of Markov Chains],
@@ -48,7 +48,7 @@ You need Typst 0.14 or later. The default fonts ship with Typst, so there is not
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `title` | `none` | Title of the paper. |
-| `short-title` | `auto` | Title in the running head. `auto` repeats `title`; set it if yours is longer than half a line. |
+| `short-title` | `auto` | Title in the running head. `auto` repeats `title`, unless it needs more than two lines there. Then the head stays empty until you set this. |
 | `authors` | `()` | Array of dictionaries, see [Authors](#authors). |
 | `affiliations` | `(:)` | Shared affiliations by key, see [Authors](#authors). |
 | `date` | `auto` | A `datetime` or any content. `auto` is the day you compile. |
@@ -81,7 +81,7 @@ The name and the icon link to the ORCID record. The check digit of the iD is ver
 Authors with the same `note` share one footnote mark. That is how you do equal contribution:
 
 ```typ
-#import "@preview/arxiv-unofficial:0.1.0": *
+#import "@preview/arxiv:0.1.0": *
 
 #let equal = [Equal contribution.]
 
@@ -108,7 +108,7 @@ The example also shows the second layout. Without `affiliations`, each author ge
 `toprule`, `midrule`, `bottomrule` and `cmidrule(first, last)` are the rules of LaTeX's booktabs, for use inside `table`. Tables have no other lines by default.
 
 ```typ
-#import "@preview/arxiv-unofficial:0.1.0": *
+#import "@preview/arxiv:0.1.0": *
 
 #table(
   columns: 3,
@@ -124,7 +124,9 @@ The example also shows the second layout. Without `affiliations`, each author ge
 
 Level 4 and 5 headings (`====`) run into the paragraph, like `\paragraph` in LaTeX. Write the text on the line right after the heading. A blank line in between breaks the paragraph.
 
-Everything else is plain Typst. A `set` rule after `#show: arxiv.with(...)` overrides the template, so `#set math.equation(numbering: none)` turns off equation numbers.
+Everything else is plain Typst. A `set` rule after `#show: arxiv.with(...)` overrides the template, so `#set math.equation(numbering: none)` turns off equation numbers. `#set page(...)` is the one to watch: Typst starts a new page for it, which leaves the title alone on the first one.
+
+A table in a `figure` does not break across pages unless you ask for it with `#show figure: set block(breakable: true)`.
 
 ### Citations
 
@@ -137,7 +139,7 @@ Typst does not pass the `eprint` field of a `.bib` entry on to citation styles, 
 `arxiv.sty` sets text in Times. This template defaults to New Computer Modern because Typst bundles it, and because most of arXiv is set in Computer Modern anyway. For the Times look, pass a font that you have:
 
 ```typ
-#import "@preview/arxiv-unofficial:0.1.0": *
+#import "@preview/arxiv:0.1.0": *
 
 #show: arxiv.with(title: [In Times], font: "TeX Gyre Termes")
 ```
@@ -150,10 +152,12 @@ arXiv does not list Typst among its [accepted formats](https://info.arxiv.org/he
 
 The defaults meet the [format requirements](https://info.arxiv.org/help/policies/format_requirements.html): 1 inch margins, 10 point type, single spacing. Those requirements also rule out line numbers, margin notes and highlighted text, so take them out of your draft before you submit. File names may only contain letters, digits and `_+-.,=`.
 
+The PDF is tagged for screen readers. If you give images and equations an `alt` text, it also passes `typst compile --pdf-standard ua-1`.
+
 arXiv prints the identifier in the left margin of the first page itself. Leave `stamp` alone for the upload. It is there for the copy on your own website, once the paper has a number:
 
 ```typ
-#import "@preview/arxiv-unofficial:0.1.0": *
+#import "@preview/arxiv:0.1.0": *
 
 #show: arxiv.with(
   title: [Already on arXiv],
@@ -181,6 +185,6 @@ The files in `template/` are the exception. They are under [MIT-0](LICENSE-MIT-0
 
 The ORCID iD icon in `assets/orcid.svg` belongs to ORCID, which [released it under CC0](https://doi.org/10.23640/07243.5008697). "ORCID" and the icon are trademarks of ORCID, Inc.
 
-This package is not affiliated with or endorsed by arXiv. arXiv is a registered trademark of its owner.
+This is not an official arXiv package. It is not affiliated with, reviewed by or endorsed by arXiv, whose name is a registered trademark.
 
 Unless you say otherwise, any contribution you submit for inclusion in this package is dual licensed as above, without additional terms.
