@@ -1,0 +1,186 @@
+# arxiv-unofficial
+
+Write arXiv preprints in Typst that look the way arXiv preprints look: the title in small caps between two heavy rules, "A Preprint" underneath, authors side by side with their ORCID icons, and a running head from page two on.
+
+The measurements come from [`arxiv.sty`](https://github.com/kourgeorge/arxiv-style), George Kour's LaTeX style, which is itself a descendant of the NeurIPS one. The code is new.
+
+<p>
+  <img alt="First page of the template, with title, authors, abstract and the first two sections" src="docs/page-1.png" width="49%">
+  <img alt="Second page of the template, with a figure, a table, lists and references" src="docs/page-2.png" width="49%">
+</p>
+
+## Getting started
+
+In the web app, choose "Start from template" and search for `arxiv-unofficial`. On the command line:
+
+```sh
+typst init @preview/arxiv-unofficial:0.1.0
+```
+
+This gives you a `main.typ` that shows the common elements of a paper, and a `refs.bib`. If you would rather start from an empty file, this is enough:
+
+```typ
+#import "@preview/arxiv-unofficial:0.1.0": *
+
+#show: arxiv.with(
+  title: [On the Coupling of Markov Chains],
+  authors: (
+    (
+      name: "Josiah S. Carberry",
+      affiliation: ([Department of Psychoceramics], [Cranberry-Lemon University]),
+      email: "carberry@example.edu",
+      orcid: "0000-0002-1825-0097",
+    ),
+  ),
+  abstract: [We couple two Markov chains and they meet.],
+  keywords: ("Markov chains", "Coupling"),
+)
+
+= Introduction
+
+Every paper starts somewhere.
+```
+
+You need Typst 0.14 or later. The default fonts ship with Typst, so there is nothing to install.
+
+## Options of `arxiv`
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `title` | `none` | Title of the paper. |
+| `short-title` | `auto` | Title in the running head. `auto` repeats `title`; set it if yours is longer than half a line. |
+| `authors` | `()` | Array of dictionaries, see [Authors](#authors). |
+| `affiliations` | `(:)` | Shared affiliations by key, see [Authors](#authors). |
+| `date` | `auto` | A `datetime` or any content. `auto` is the day you compile. |
+| `abstract` | `none` | The abstract. |
+| `keywords` | `()` | Array of strings. They also go into the PDF metadata. |
+| `classification` | `(:)` | Subject codes, for example `("MSC 2020": ("62F15", "65C05"))`. Printed below the keywords. |
+| `notice` | `[A Preprint]` | Text under the title and in the running head. |
+| `paper` | `"us-letter"` | Paper size, for example `"a4"`. |
+| `font` | `"New Computer Modern"` | Text font, see [Fonts](#fonts). |
+| `math-font` | `"New Computer Modern Math"` | Math font. |
+| `link-color` | `rgb("#00007f")` | Color of links, citations and references. `none` leaves them black. |
+| `stamp` | `none` | arXiv identifier in the left margin, see [Submitting to arXiv](#submitting-to-arxiv). |
+
+Every option can be left out.
+
+### Authors
+
+An author is a dictionary. Only `name` is required, and it has to be a string because it goes into the PDF metadata.
+
+| Key | Meaning |
+| --- | --- |
+| `name` | Full name. |
+| `affiliation` | Content, or an array with one entry per line. |
+| `email` | Email address. |
+| `orcid` | ORCID iD, bare or as a URL. |
+| `note` | A footnote, or an array of them. |
+
+The name and the icon link to the ORCID record. The check digit of the iD is verified, so a mistyped iD is an error and not a link to a stranger.
+
+Authors with the same `note` share one footnote mark. That is how you do equal contribution:
+
+```typ
+#import "@preview/arxiv-unofficial:0.1.0": *
+
+#let equal = [Equal contribution.]
+
+#show: arxiv.with(
+  title: [Many Hands],
+  authors: (
+    (name: "Ada One", affiliation: "stat", note: equal),
+    (name: "Bob Two", affiliation: ("stat", "bio"), note: (equal, [Corresponding author.])),
+    (name: "Cyd Three", affiliation: "bio"),
+  ),
+  affiliations: (
+    stat: [Department of Statistics, First University],
+    bio: [Institute of Biology, Second University],
+  ),
+)
+```
+
+The example also shows the second layout. Without `affiliations`, each author gets a block with their own affiliation, which works well for up to four or five people. With `affiliations`, the names are printed together and numbers point to the list of affiliations.
+
+## In the body
+
+`#show: appendix` switches to appendix numbering. Sections after it are A, B and so on, and references to them say "Appendix A".
+
+`toprule`, `midrule`, `bottomrule` and `cmidrule(first, last)` are the rules of LaTeX's booktabs, for use inside `table`. Tables have no other lines by default.
+
+```typ
+#import "@preview/arxiv-unofficial:0.1.0": *
+
+#table(
+  columns: 3,
+  toprule,
+  table.cell(colspan: 2)[Part], [Size],
+  cmidrule(1, 2),
+  [Name], [Description], [µm],
+  midrule,
+  [Axon], [Output terminal], [10],
+  bottomrule,
+)
+```
+
+Level 4 and 5 headings (`====`) run into the paragraph, like `\paragraph` in LaTeX. Write the text on the line right after the heading. A blank line in between breaks the paragraph.
+
+Everything else is plain Typst. A `set` rule after `#show: arxiv.with(...)` overrides the template, so `#set math.equation(numbering: none)` turns off equation numbers.
+
+### Citations
+
+Citations look like natbib's: `@key` gives "[Hastings, 1970]" and `#cite(<key>, form: "prose")` gives "Hastings [1970]". The reference list is alphabetical, in the manner of `plainnat`. For numbers, pick another style: `#bibliography("refs.bib", style: "ieee")`.
+
+Typst does not pass the `eprint` field of a `.bib` entry on to citation styles, so arXiv numbers stored there are not printed. Use the form that Google Scholar exports, `journal = {arXiv preprint arXiv:1412.6980}`, or add a `url`.
+
+## Fonts
+
+`arxiv.sty` sets text in Times. This template defaults to New Computer Modern because Typst bundles it, and because most of arXiv is set in Computer Modern anyway. For the Times look, pass a font that you have:
+
+```typ
+#import "@preview/arxiv-unofficial:0.1.0": *
+
+#show: arxiv.with(title: [In Times], font: "TeX Gyre Termes")
+```
+
+TeX Gyre Termes is a good choice because it has small caps, which the title needs. In a font without them, such as Nimbus Roman, the title is set in ordinary letters.
+
+## Submitting to arXiv
+
+arXiv does not list Typst among its [accepted formats](https://info.arxiv.org/help/submit/index.html), but it accepts PDF. Its rule against PDFs made from TeX does not concern you. Compile the paper and upload the PDF by itself.
+
+The defaults meet the [format requirements](https://info.arxiv.org/help/policies/format_requirements.html): 1 inch margins, 10 point type, single spacing. Those requirements also rule out line numbers, margin notes and highlighted text, so take them out of your draft before you submit. File names may only contain letters, digits and `_+-.,=`.
+
+arXiv prints the identifier in the left margin of the first page itself. Leave `stamp` alone for the upload. It is there for the copy on your own website, once the paper has a number:
+
+```typ
+#import "@preview/arxiv-unofficial:0.1.0": *
+
+#show: arxiv.with(
+  title: [Already on arXiv],
+  stamp: (
+    id: "2601.01234v1",
+    category: "stat.ML",
+    date: datetime(year: 2026, month: 1, day: 5),
+  ),
+)
+```
+
+## Differences from `arxiv.sty`
+
+- The text font, as explained above.
+- Links are dark blue. LaTeX draws colored boxes around them.
+- With shared affiliations, email addresses are listed under the affiliations. The LaTeX template puts them in footnotes.
+- Pages are not stretched to equal height, because Typst cannot do that.
+- Figures stay where you write them. Pass `placement: auto` to `figure` to let one float.
+
+## License
+
+The package is licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT), at your option. Copyright 2026 Typstphernalia.
+
+The files in `template/` are the exception. They are under [MIT-0](LICENSE-MIT-0), so your paper owes nobody an attribution.
+
+The ORCID iD icon in `assets/orcid.svg` belongs to ORCID, which [released it under CC0](https://doi.org/10.23640/07243.5008697). "ORCID" and the icon are trademarks of ORCID, Inc.
+
+This package is not affiliated with or endorsed by arXiv. arXiv is a registered trademark of its owner.
+
+Unless you say otherwise, any contribution you submit for inclusion in this package is dual licensed as above, without additional terms.

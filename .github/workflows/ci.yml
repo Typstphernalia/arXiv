@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # Sets pipefail, unlike the default.
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TYTANIC_VERSION: v0.4.1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tytanic
+        run: |
+          gh release download "$TYTANIC_VERSION" -R typst-community/tytanic \
+            -p '*x86_64-unknown-linux-musl.tar.xz' -O tytanic.tar.xz
+          mkdir -p "$RUNNER_TEMP/tytanic" "$HOME/.local/bin"
+          tar xJf tytanic.tar.xz -C "$RUNNER_TEMP/tytanic"
+          find "$RUNNER_TEMP/tytanic" -name tt -type f -exec cp {} "$HOME/.local/bin/" \;
+          rm tytanic.tar.xz
+      - run: tt run --no-fail-fast
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-output
+          path: |
+            tests/**/out/*.png
+            tests/**/diff/*.png
+
+  template:
+    # The oldest version that typst.toml allows, and the current one.
+    strategy:
+      matrix:
+        typst: ["0.14.0", latest]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: ${{ matrix.typst }}
+      - name: Start a paper from the template and compile it
+        run: |
+          export TYPST_PACKAGE_PATH="$RUNNER_TEMP/packages"
+          scripts/bundle.sh "$TYPST_PACKAGE_PATH"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' typst.toml)
+          typst init "@preview/arxiv-unofficial:$version" "$RUNNER_TEMP/paper"
+          typst compile --ignore-system-fonts "$RUNNER_TEMP/paper/main.typ" 2>&1 | tee log
+          # Warnings mean a missing font or a deprecated function.
+          ! grep -q warning log
+
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TYPSTYLE_VERSION: v0.15.4
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check formatting
+        run: |
+          gh release download "$TYPSTYLE_VERSION" -R typstyle-rs/typstyle \
+            -p typstyle-x86_64-unknown-linux-musl -O "$RUNNER_TEMP/typstyle"
+          chmod +x "$RUNNER_TEMP/typstyle"
+          "$RUNNER_TEMP/typstyle" --check src template tests
+      - name: Run the linter of typst/packages
+        run: |
+          scripts/bundle.sh "$RUNNER_TEMP/packages"
+          docker run --rm -v "$RUNNER_TEMP/packages:/data" \
+            ghcr.io/typst/package-check:latest check --package-path=/data \
+            "@preview/arxiv-unofficial:$(sed -n 's/^version = "\(.*\)"$/\1/p' typst.toml)"
