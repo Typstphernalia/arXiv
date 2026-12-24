@@ -73,7 +73,7 @@ jobs:
           export TYPST_PACKAGE_PATH="$RUNNER_TEMP/packages"
           scripts/bundle.sh "$TYPST_PACKAGE_PATH"
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' typst.toml)
-          typst init "@preview/arxiv:$version" "$RUNNER_TEMP/paper"
+          typst init "@preview/arxivphernalia:$version" "$RUNNER_TEMP/paper"
           typst compile --ignore-system-fonts "$RUNNER_TEMP/paper/main.typ" 2>&1 | tee log
           # Warnings mean a missing font or a deprecated function.
           ! grep warning log
@@ -111,4 +111,4 @@ jobs:
           scripts/bundle.sh "$RUNNER_TEMP/packages"
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' typst.toml)
           docker run --rm -v "$RUNNER_TEMP/packages:/data" "$PACKAGE_CHECK" \
-            check --package-path=/data "@preview/arxiv:$version"
+            check --package-path=/data "@preview/arxivphernalia:$version"

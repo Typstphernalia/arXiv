@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Typst package `arxiv`: a preprint template that reproduces the look of LaTeX's `arxiv.sty`. It is meant for Typst Universe and not affiliated with arXiv.
+Typst package `arxivphernalia`: a preprint template that reproduces the look of LaTeX's `arxiv.sty`. It is meant for Typst Universe and not affiliated with arXiv. The document function is called `arxiv`, and error messages start with that name.
 
 ## Layout
 
@@ -31,7 +31,7 @@ typst compile template/main.typ /tmp/main.pdf
 
 # the linter that typst/packages runs on submissions
 docker run --rm -v "$TYPST_PACKAGE_PATH:/data" ghcr.io/typst/package-check \
-  check --package-path=/data @preview/arxiv:0.1.0
+  check --package-path=/data @preview/arxivphernalia:0.1.0
 ```
 
 `template/main.typ` imports the package by its `@preview` name, so run `scripts/bundle.sh` again after each change to `src/`. Typst Universe requires that import.
@@ -75,4 +75,4 @@ docker run --rm -v "$TYPST_PACKAGE_PATH:/data" ghcr.io/typst/package-check \
    ```
 
 3. Merge, then tag the commit `vX.Y.Z`.
-4. In a fork of [typst/packages](https://github.com/typst/packages), run `scripts/bundle.sh path/to/packages/packages` from here, commit the new folder and open a pull request. Follow their [guidelines](https://github.com/typst/packages/blob/main/docs/README.md) and fill in their template. Their [naming rules](https://github.com/typst/packages/blob/main/docs/manifest.md#naming-rules) reserve the plain name of an organization for official packages, so expect questions about `arxiv`. A published version can never be changed, so get a human's approval before you open it.
+4. In the fork [Typstphernalia/packages](https://github.com/Typstphernalia/packages), start a branch from the current `main` of [typst/packages](https://github.com/typst/packages). Run `scripts/bundle.sh path/to/packages/packages` from here, commit the new folder and open a pull request. Follow their [guidelines](https://github.com/typst/packages/blob/main/docs/README.md) and fill in their template. The person who opened the previous pull request should open this one too. A published version can never be changed, so get a human's approval before you open it.
