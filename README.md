@@ -1,4 +1,4 @@
-# Typst arxiv template
+# arxivphernalia
 
 Write arXiv preprints in Typst that look the way arXiv preprints look.
 
@@ -11,18 +11,18 @@ The measurements come from [`arxiv.sty`](https://github.com/kourgeorge/arxiv-sty
 
 ## Getting started
 
-In the web app, choose "Start from template" and search for `arxiv`.
+In the web app, choose "Start from template" and search for `arxivphernalia`.
 On the command line:
 
 ```sh
-typst init @preview/arxiv:0.1.0
+typst init @preview/arxivphernalia:0.1.0
 ```
 
 This gives you a `main.typ` that shows the common elements of a paper, and a `refs.bib`.
 If you would rather start from an empty file, this is enough:
 
 ```typ
-#import "@preview/arxiv:0.1.0": *
+#import "@preview/arxivphernalia:0.1.0": *
 
 #show: arxiv.with(
   title: [On the Coupling of Markov Chains],
@@ -83,7 +83,7 @@ The name and the icon link to the ORCID record. The check digit of the iD is ver
 Authors with the same `note` share one footnote mark. That is how you do equal contribution:
 
 ```typ
-#import "@preview/arxiv:0.1.0": *
+#import "@preview/arxivphernalia:0.1.0": *
 
 #let equal = [Equal contribution.]
 
@@ -110,7 +110,7 @@ The example also shows the second layout. Without `affiliations`, each author ge
 `toprule`, `midrule`, `bottomrule` and `cmidrule(first, last)` are the rules of LaTeX's booktabs, for use inside `table`. Tables have no other lines by default.
 
 ```typ
-#import "@preview/arxiv:0.1.0": *
+#import "@preview/arxivphernalia:0.1.0": *
 
 #table(
   columns: 3,
@@ -155,7 +155,7 @@ Keys with a slash, such as the ones from DBLP, don't work with `@`. Cite them wi
 `arxiv.sty` sets text in Times. This template defaults to New Computer Modern because Typst bundles it, and because most of arXiv is set in Computer Modern anyway. For the Times look, pass a font that you have:
 
 ```typ
-#import "@preview/arxiv:0.1.0": *
+#import "@preview/arxivphernalia:0.1.0": *
 
 #show: arxiv.with(title: [In Times], font: "TeX Gyre Termes")
 ```
@@ -177,7 +177,7 @@ arXiv prints the identifier in the left margin of the first page itself.
 Leave `stamp` alone for the upload. It is there for the copy on your own website, once the paper has a number:
 
 ```typ
-#import "@preview/arxiv:0.1.0": *
+#import "@preview/arxivphernalia:0.1.0": *
 
 #show: arxiv.with(
   title: [Already on arXiv],
